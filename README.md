@@ -20,21 +20,27 @@ Scores above 3.84 are rejected at the 5% level. Kupiec tests whether the
 *number* of breaches is right. Christoffersen tests whether a breach is more
 likely the day after another one.
 
-**No model passes both tests.** Two features of the returns explain most of this:
+**No model passed both tests.** Each one got something wrong, and the reasons go
+back to two things I saw in the returns before building any model.
 
-- **Volatility clustering.** Calm and wild periods come in runs. A 500-day window
-  adapts slowly, so breaches bunch together: the normal model had 28 in 2008.
-  EWMA gives recent days more weight and had 8.
-- **Fat tails.** Extreme days are far more common than a normal curve allows. Over
-  the full sample, 15 days were more than 5 standard deviations from the mean,
-  where a normal curve predicts about 0.003.
+**1. Wild days follow wild days (volatility clustering).** The normal and
+historical models look back 500 days and treat every day equally, so they were
+slow to notice the 2008 crisis. The normal model was breached 28 times that year.
+EWMA gives recent days more weight, reacted much faster, and was breached 8 times.
 
-Filtered historical simulation handles both: EWMA sets the current volatility,
-and past standardized returns replace the normal curve's multiplier. It has the
-most accurate breach count, though some clustering remains.
+**2. Extreme days happen more than a normal curve says (fat tails).** Over the
+full sample, 15 days were more than 5 standard deviations from the mean. A normal
+curve predicts about 0.003. This is why EWMA still had too many breaches: it
+reacts quickly, but it still assumes normal returns.
 
-**Expected Shortfall.** On the normal model's breach days, it forecast an average
-loss of 2.56%. The actual average was 3.25%, about 27% larger.
+**The best model combined both ideas.** Filtered historical simulation uses EWMA
+to measure how wild the market is now, and past returns to measure how fat the
+tails are. It came closest to the right number of breaches (58 against 45), but
+they were still somewhat bunched together.
+
+**When losses went past VaR, they were worse than expected.** On its breach days,
+the normal model forecast an average loss (Expected Shortfall) of 2.56%. The
+actual average was 3.25%, about 27% larger.
 
 ![VaR forecasts through the 2008 crisis](docs/rolling_var.png)
 
